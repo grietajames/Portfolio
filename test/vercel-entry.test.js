@@ -11,6 +11,35 @@ test("Vercel allows same-origin certificate and photo previews", () => {
   assert.match(contentSecurityPolicy, /frame-ancestors 'self'/);
 });
 
+test("root and deployed portfolio HTML stay in sync with valid navigation targets", () => {
+  const rootHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const publicHtml = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  const ids = [...publicHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  const fragmentTargets = [...publicHtml.matchAll(/\bhref="#([^"]+)"/g)].map((match) => match[1]);
+
+  assert.equal(rootHtml, publicHtml, "local and deployed pages should use the same complete portfolio markup");
+  assert.equal(new Set(ids).size, ids.length, "HTML IDs should be unique");
+  for (const target of fragmentTargets) {
+    assert.ok(ids.includes(target), `Navigation target #${target} should exist`);
+  }
+  for (const section of [
+    "projects",
+    "capstone",
+    "team",
+    "skills",
+    "expertise",
+    "about",
+    "education",
+    "milestones",
+    "certifications",
+    "contact"
+  ]) {
+    assert.ok(ids.includes(section), `The ${section} section should remain available`);
+  }
+  assert.match(publicHtml, /<script src="\/portfolio\.js" defer><\/script>/);
+  assert.match(publicHtml, /<link rel="stylesheet" href="\/styles\.css">/);
+});
+
 test("serverless homepage and profile preview work without initializing database services", async (t) => {
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
