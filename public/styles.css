@@ -685,7 +685,7 @@ main, .site-footer { position: relative; z-index: 1; }
 .team-member-list li { position: relative; min-width: 0; padding: 10px 9px 10px 29px; border: 1px solid var(--line-soft); border-radius: 8px; color: var(--text); font-size: 9px; counter-increment: team-member; }
 .team-member-list li::before { position: absolute; top: 10px; left: 9px; color: var(--subtle); content: counter(team-member, decimal-leading-zero); font-size: 7px; }
 .team-member-list .team-member-owner { border-color: var(--line); }
-.team-member-owner span { display: block; margin-top: 3px; color: var(--subtle); font-size: 7px; letter-spacing: 0.08em; text-transform: uppercase; }
+.team-member-role { display: block; margin-top: 3px; color: var(--subtle); font-size: 7px; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .journey-section { border-top: 1px solid var(--line-soft); }
 .gallery-filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 15px; }

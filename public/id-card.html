@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Personal portfolio profile card for James Young G. Ellio.">
+  <meta name="author" content="James Young G. Ellio">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070708">
+  <title>James Young G. Ellio | Profile Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/id-card.css">
+  <script src="/id-card.js" defer></script>
+</head>
+<body class="id-card-page">
+  <main class="id-card-stage">
+    <article class="id-card" aria-labelledby="id-card-name">
+      <header class="id-card-header">
+        <a class="id-card-mark" href="/" aria-label="James Ellio portfolio home">JE<span>.</span></a>
+        <div class="id-card-heading">
+          <p>PERSONAL PROFILE CARD</p>
+          <span>BSIT · SOFTWARE DEVELOPMENT</span>
+        </div>
+        <span class="id-card-index" aria-hidden="true">PROFILE</span>
+      </header>
+
+      <div class="id-card-content">
+        <div class="id-card-copy">
+          <p class="id-card-kicker">LAGUNA, PHILIPPINES</p>
+          <h1 id="id-card-name">James Young<br><em>G. Ellio</em></h1>
+          <p class="id-card-role">Aspiring Software Developer</p>
+
+          <dl class="id-card-details">
+            <div>
+              <dt>Education</dt>
+              <dd>BS Information Technology</dd>
+            </div>
+            <div>
+              <dt>School</dt>
+              <dd>Dalubhasaan ng Lungsod ng San Pablo</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Software &amp; Web Development</dd>
+            </div>
+            <div>
+              <dt>Contact</dt>
+              <dd><a href="mailto:elliojames01@gmail.com">elliojames01@gmail.com</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="id-card-swing-zone">
+          <div
+            class="id-card-swing"
+            data-swing-card
+            role="group"
+            tabindex="0"
+            aria-label="Interactive portrait. Drag with a mouse or touch to swing it, or use the arrow keys."
+            aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+            <figure class="id-card-photo">
+              <img
+                src="/images/profile-card-portrait.png"
+                alt="Formal black-and-white portrait of James Young G. Ellio"
+                width="250"
+                height="731"
+                draggable="false"
+                fetchpriority="high"
+                decoding="async">
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <footer class="id-card-footer">
+        <span>PERSONAL PORTFOLIO CARD · NOT AN OFFICIAL INSTITUTIONAL ID</span>
+        <a href="/">JAMES-ELLIO-PORTFOLIO.VERCEL.APP <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+
+    <nav class="id-card-actions" aria-label="Profile card actions">
+      <a href="/">← Back to portfolio</a>
+      <button class="id-card-print" type="button" data-print-card>Print / Save as PDF</button>
+    </nav>
+  </main>
+</body>
+</html>

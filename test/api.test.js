@@ -128,7 +128,19 @@ test("public projects, contact form, and protected admin routes work over HTTP",
   assert.match(homepage, /id="contact-title">Let's build your next/);
   assert.match(homepage, /id="capstone"/);
   assert.match(homepage, /id="team"/);
-  assert.match(homepage, /Quality Assurance Tester/);
+  for (const [member, role] of [
+    ["Alibutod, Rhina Mhay C.", "Technical Writer"],
+    ["Ellio, James Young G.", "Quality Assurance Tester"],
+    ["Antonio, Clara Maris B.", "UI/UX Designer"],
+    ["Garcia, Cris Charles V.", "Programmer / Developer"],
+    ["De Vera, Ermhar A.", "System Analyst"],
+    ["Pasigan, Chinee R.", "Project Manager"]
+  ]) {
+    assert.ok(
+      homepage.includes(`${member} <span class="team-member-role">${role}</span>`),
+      `${member} should be credited as ${role}`
+    );
+  }
   assert.match(homepage, /id="milestones"/);
   assert.match(homepage, /My Journey <em>&amp; Experiences\.<\/em>/);
   assert.match(homepage, /A Cross-Platform Secure Academic Records Database System with an Optimized Automatic Archiving Algorithm for Talisay Integrated School/);

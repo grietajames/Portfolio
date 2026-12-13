@@ -6,8 +6,14 @@ const app = require("../index");
 
 test("Vercel allows same-origin certificate and photo previews", () => {
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
+  const homepageRedirect = config.redirects.find((entry) => entry.source === "/index.html");
   const securityHeaders = config.headers.find((entry) => entry.source === "/(.*)").headers;
   const contentSecurityPolicy = securityHeaders.find((header) => header.key === "Content-Security-Policy").value;
+  assert.deepEqual(homepageRedirect, {
+    source: "/index.html",
+    destination: "/",
+    permanent: true
+  });
   assert.match(contentSecurityPolicy, /frame-ancestors 'self'/);
 });
 
@@ -48,11 +54,10 @@ test("serverless homepage and profile preview work without initializing database
   }));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
-  const response = await fetch(`${baseUrl}/`, {
-    redirect: "manual"
-  });
-  assert.equal(response.status, 308);
-  assert.equal(response.headers.get("location"), "/index.html");
+  const response = await fetch(`${baseUrl}/`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /text\/html/);
+  assert.equal(await response.text(), fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8"));
 
   const profileResponse = await fetch(`${baseUrl}/api/apps/student-profile`, {
     method: "POST",

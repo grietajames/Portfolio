@@ -9,7 +9,7 @@ if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
 
-app.get("/", (_req, res) => res.redirect(308, "/index.html"));
+app.get("/", (_req, res) => res.sendFile("public/index.html", { root: __dirname }));
 
 app.use(express.json({ limit: "20kb" }));
 app.post("/api/apps/student-profile", studentProfileLimiter, handleStudentProfile);
