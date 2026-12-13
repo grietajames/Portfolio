@@ -119,18 +119,17 @@ test("public projects, contact form, and protected admin routes work over HTTP",
   assert.match(homeResponse.headers.get("content-security-policy"), /frame-ancestors 'self'/);
   const homepage = await homeResponse.text();
   assert.match(homepage, /src="\/profile-image\.png"/);
-  assert.match(homepage, /href="#expertise"/);
-  assert.match(homepage, /id="milestones"/);
+  assert.match(homepage, /id="home"/);
+  assert.match(homepage, /id="projects"/);
+  assert.match(homepage, /id="technologies"/);
+  assert.match(homepage, /id="about"/);
   assert.match(homepage, /id="certifications"/);
-  assert.match(homepage, /id="certifications-title">Verified certificates<br>&amp; <em>trust\.<\/em>/);
-  assert.match(homepage, /id="credential-showcase"/);
-  assert.match(homepage, /id="credential-document"/);
-  assert.match(homepage, /id="contact-title">Let's build your next/);
-  assert.match(homepage, /id="capstone"/);
-  assert.match(homepage, /id="team"/);
+  assert.match(homepage, /id="certifications-title">Verified Certifications/);
+  assert.match(homepage, /id="credential-grid"/);
+  assert.match(homepage, /id="credential-preview"/);
+  assert.match(homepage, /id="contact-title">Get in Touch/);
   assert.match(homepage, /Dalubhasaan ng Lungsod ng San Pablo/);
-  assert.match(homepage, /class="about-portrait-swing swing-card"/);
-  assert.match(homepage, /data-swing-surface="\.about-portrait"/);
+  assert.match(homepage, /Aspiring IT Professional \/ Software Developer/);
   for (const [member, role] of [
     ["Alibutod, Rhina Mhay C.", "Technical Writer"],
     ["Ellio, James Young G.", "Quality Assurance Tester"],
@@ -140,23 +139,11 @@ test("public projects, contact form, and protected admin routes work over HTTP",
     ["Pasigan, Chinee R.", "Project Manager"]
   ]) {
     assert.ok(
-      homepage.includes(`${member} <span class="team-member-role">${role}</span>`),
+      homepage.includes(`<strong>${member}</strong> — ${role}`),
       `${member} should be credited as ${role}`
     );
   }
-  assert.match(homepage, /id="milestones"/);
-  assert.match(homepage, /My Journey <em>&amp; Experiences\.<\/em>/);
-  assert.match(homepage, /A Cross-Platform Secure Academic Records Database System with an Optimized Automatic Archiving Algorithm for Talisay Integrated School/);
-  for (const member of [
-    "Alibutod, Rhina Mhay C.",
-    "Ellio, James Young G.",
-    "Antonio, Clara Maris B.",
-    "Garcia, Cris Charles V.",
-    "De Vera, Ermhar A.",
-    "Pasigan, Chinee R."
-  ]) {
-    assert.ok(homepage.includes(member), `${member} should be listed in Team SB`);
-  }
+  assert.match(homepage, /A Cross-Platform Secure Academic Records Database System with an Optimized Automatic Archiving Algorithm/);
 
   for (const assetPath of ["/styles.css", "/portfolio.js"]) {
     const assetResponse = await fetch(`${baseUrl}${assetPath}`);

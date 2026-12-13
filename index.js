@@ -1,8 +1,11 @@
+const path = require("node:path");
 const express = require("express");
 const { createRuntime } = require("./server");
 const { studentProfileLimiter, handleStudentProfile } = require("./student-profile-route");
+const fallbackProjects = require("./fallback-projects");
 
 const app = express();
+const PUBLIC_ROOT = path.join(__dirname, "public");
 let runtimePromise;
 
 if (process.env.NODE_ENV === "production") {
@@ -10,6 +13,9 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.get("/", (_req, res) => res.sendFile("public/index.html", { root: __dirname }));
+app.get("/admin", (_req, res) => res.redirect(308, "/admin.html"));
+app.get("/profile-image", (_req, res) => res.redirect(308, "/profile-image.png"));
+app.use(express.static(PUBLIC_ROOT));
 
 app.use(express.json({ limit: "20kb" }));
 app.post("/api/apps/student-profile", studentProfileLimiter, handleStudentProfile);
@@ -24,7 +30,13 @@ app.use((req, res, next) => {
 
   runtimePromise
     .then((runtime) => runtime.app(req, res))
-    .catch(next);
+    .catch((error) => {
+      if (req.method === "GET" && req.path === "/api/projects") {
+        console.warn("Serving fallback projects because live database runtime is unavailable:", error.message);
+        return res.json(fallbackProjects);
+      }
+      next(error);
+    });
 });
 
 app.use((error, _req, res, _next) => {

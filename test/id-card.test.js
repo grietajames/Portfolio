@@ -31,8 +31,5 @@ test("profile card uses the supplied portrait and only existing public identity 
   assert.match(script, /window\.print\(\)/);
 
   const portfolioHtml = fs.readFileSync(path.join(publicRoot, "index.html"), "utf8");
-  assert.match(portfolioHtml, /href="\/id-card\.html">Profile card<\/a>/);
-  assert.match(portfolioHtml, /class="about-portrait-swing swing-card"/);
-  assert.match(portfolioHtml, /data-swing-surface="\.about-portrait"/);
-  assert.match(portfolioHtml, /src="\/id-card\.js" defer/);
+  assert.match(portfolioHtml, /href="\/id-card\.html">Profile Card/);
 });

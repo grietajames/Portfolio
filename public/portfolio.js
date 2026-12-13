@@ -3,29 +3,18 @@ const navigation = document.querySelector("#primary-navigation");
 const themeButton = document.querySelector(".theme-toggle");
 const projectList = document.querySelector("#project-list");
 const projectStatus = document.querySelector("#project-status");
-const credentialShowcase = document.querySelector("#credential-showcase");
+const credentialGrid = document.querySelector("#credential-grid");
 const credentialStatus = document.querySelector("#credential-status");
-const credentialCounter = document.querySelector("#credential-counter");
-const credentialPrevious = document.querySelector("#credential-previous");
-const credentialNext = document.querySelector("#credential-next");
-const credentialDocument = document.querySelector("#credential-document");
-const credentialType = document.querySelector("#credential-type");
-const credentialTitle = document.querySelector("#credential-title");
-const credentialIssuer = document.querySelector("#credential-issuer");
-const credentialDate = document.querySelector("#credential-date");
-const credentialDescription = document.querySelector("#credential-description");
-const credentialSkills = document.querySelector("#credential-skills");
-const credentialBadgePreview = document.querySelector("#credential-badge-preview");
-const credentialBadge = document.querySelector("#credential-badge");
-const credentialView = document.querySelector("#credential-view");
-const credentialVerify = document.querySelector("#credential-verify");
-const credentialPagination = document.querySelector("#credential-pagination");
 const credentialPreview = document.querySelector("#credential-preview");
+const credentialPreviewIssuer = document.querySelector("#credential-preview-issuer");
 const credentialPreviewTitle = document.querySelector("#credential-preview-title");
+const credentialPreviewDate = document.querySelector("#credential-preview-date");
+const credentialPreviewDescription = document.querySelector("#credential-preview-description");
 const credentialPreviewImage = document.querySelector("#credential-preview-image");
-const galleryCards = Array.from(document.querySelectorAll(".journey-card"));
-const galleryFilters = Array.from(document.querySelectorAll("[data-gallery-filter]"));
-const galleryStatus = document.querySelector("#gallery-status");
+const credentialPreviewDocument = document.querySelector("#credential-preview-document");
+const credentialPreviewPdf = document.querySelector("#credential-preview-pdf");
+const credentialPreviewVerify = document.querySelector("#credential-preview-verify");
+const credentialPreviewClose = document.querySelector("#credential-preview-close");
 const imageLightbox = document.querySelector("#image-lightbox");
 const imageLightboxTitle = document.querySelector("#image-lightbox-title");
 const imageLightboxImage = document.querySelector("#image-lightbox-image");
@@ -33,10 +22,58 @@ const imageLightboxDescription = document.querySelector("#image-lightbox-descrip
 const imageLightboxClose = document.querySelector("#image-lightbox-close");
 const contactForm = document.querySelector("#contact-form");
 const contactStatus = document.querySelector("#contact-status");
+
 let contactSubmitting = false;
 let pendingContactSubmission = null;
+let hasThemePreference = false;
 const systemThemeQuery = window.matchMedia("(prefers-color-scheme: light)");
-const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const GITHUB_REPO_URL = "https://github.com/grietajames/Portfolio";
+
+const fallbackProjects = [
+  {
+    title: "Academic Records Database System",
+    description: "A cross-platform capstone project focused on secure academic records management and an optimized automatic archiving algorithm for Talisay Integrated School.",
+    technologies: "Database Systems, Quality Assurance",
+    icon: "ACAD",
+    url: null
+  },
+  {
+    title: "Simple CRUD Demo",
+    description: "A session-isolated MySQL and Express web application demonstrating Create, Read, Update, and Delete operations with CSRF protection and input validation.",
+    technologies: "PHP, Node.js, Express, MySQL",
+    icon: "CRUD",
+    url: "/apps/crud-demo/"
+  },
+  {
+    title: "Student Profile System",
+    description: "An interactive student profile form that validates submitted fields via a server API and renders a live structured confirmation card.",
+    technologies: "HTML, CSS, JavaScript, Node.js",
+    icon: "STU",
+    url: "/apps/student-profile/"
+  },
+  {
+    title: "Student Enrollment System",
+    description: "A clean enrollment dashboard interface displaying student records, course catalogs, and enrollment status metrics.",
+    technologies: "HTML, CSS, UI Design",
+    icon: "ENRL",
+    url: "/apps/student-management/"
+  },
+  {
+    title: "Online Shopping System",
+    description: "A retail operations dashboard concept featuring sections for products, categories, suppliers, orders, sales trends, and customer reviews.",
+    technologies: "Firebase, Web App",
+    icon: "SHOP",
+    url: "https://onlineshopping-git-master-chinees-projects-9f093cc0.vercel.app/"
+  },
+  {
+    title: "Firebase CRUD Demo",
+    description: "A cloud database application demonstrating real-time Create, Read, Update, and Delete workflows using Firebase.",
+    technologies: "Firebase, JavaScript",
+    icon: "FIRE",
+    url: null
+  }
+];
 
 function createContactSubmissionId() {
   const bytes = new Uint8Array(16);
@@ -47,99 +84,78 @@ function createContactSubmissionId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-const fallbackProjects = [
-  {
-    title: "Academic Records Database System",
-    description: "A capstone project focused on secure academic records management and automatic archiving for Talisay Integrated School.",
-    technologies: "Stack not specified",
-    icon: "ACAD",
-    url: null
-  },
-  {
-    title: "Simple CRUD Demo",
-    description: "A PHP and MySQL application demonstrating Create, Read, Update, and Delete operations.",
-    technologies: "PHP, Node.js, MySQL",
-    icon: "CRUD",
-    url: "/apps/crud-demo/"
-  },
-  {
-    title: "Student Profile System",
-    description: "A profile form that validates sample input and displays a preview without storing it in a database.",
-    technologies: "HTML, JavaScript",
-    icon: "STU",
-    url: "/apps/student-profile/"
-  },
-  {
-    title: "Student Enrollment System",
-    description: "A read-only enrollment dashboard preview with fictional student, course, and enrollment records.",
-    technologies: "Stack not specified",
-    icon: "ENRL",
-    url: "/apps/student-management/",
-  },
-  {
-    title: "Online Shopping System",
-    description: "A retail operations dashboard concept with sections for products, categories, suppliers, orders, sales trends, and reviews.",
-    technologies: "Firebase",
-    icon: "SHOP",
-    url: "https://onlineshopping-git-master-chinees-projects-9f093cc0.vercel.app/"
-  },
-  {
-    title: "Firebase CRUD Demo",
-    description: "A database application demonstrating Create, Read, Update, and Delete operations using Firebase.",
-    technologies: "Firebase",
-    icon: "FIRE",
-    url: null
-  }
-];
-
-let hasThemePreference = false;
-let credentials = [];
-let currentCredentialIndex = 0;
-let revealObserver;
-
+/* Mobile Navigation */
 function setMenuOpen(isOpen) {
+  if (!menuButton || !navigation) {
+    return;
+  }
   menuButton.setAttribute("aria-expanded", String(isOpen));
   navigation.classList.toggle("is-open", isOpen);
 }
 
-menuButton.addEventListener("click", () => {
-  setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
-});
+if (menuButton && navigation) {
+  menuButton.addEventListener("click", () => {
+    setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+  });
 
-navigation.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
-    setMenuOpen(false);
-  }
-});
+  navigation.addEventListener("click", (event) => {
+    if (event.target.closest("a")) {
+      setMenuOpen(false);
+    }
+  });
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
-    setMenuOpen(false);
-    menuButton.focus();
-  }
-});
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
 
-function applyTheme(theme) {
-  const isLight = theme === "light";
-  document.body.dataset.theme = isLight ? "light" : "dark";
-  document.documentElement.dataset.theme = isLight ? "light" : "dark";
-  themeButton.setAttribute("aria-pressed", String(isLight));
-  themeButton.setAttribute("aria-label", `Switch to ${isLight ? "dark" : "light"} theme`);
-  themeButton.querySelector(".theme-label").textContent = isLight ? "Light" : "Dark";
-  themeButton.querySelector(".theme-icon").textContent = isLight ? "◐" : "☼";
-  document.querySelector('meta[name="theme-color"]').content = isLight ? "#f2f1ef" : "#070708";
+  document.addEventListener("click", (event) => {
+    if (
+      menuButton.getAttribute("aria-expanded") === "true" &&
+      !navigation.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  });
 }
 
-themeButton.addEventListener("click", () => {
-  const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(nextTheme);
-  hasThemePreference = true;
-  try {
-    localStorage.setItem("portfolio-theme", nextTheme);
-  } catch {
-    // Theme switching remains available when browser storage is disabled.
+/* Theme Management */
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  const resolved = isLight ? "light" : "dark";
+  document.documentElement.dataset.theme = resolved;
+  document.body.dataset.theme = resolved;
+
+  if (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(isLight));
+    themeButton.setAttribute("aria-label", `Switch to ${isLight ? "dark" : "light"} theme`);
+    const label = themeButton.querySelector(".theme-label");
+    if (label) {
+      label.textContent = isLight ? "Light" : "Dark";
+    }
   }
-});
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.content = isLight ? "#fafafa" : "#09090b";
+  }
+}
+
+if (themeButton) {
+  themeButton.addEventListener("click", () => {
+    const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    hasThemePreference = true;
+    try {
+      localStorage.setItem("portfolio-theme", nextTheme);
+    } catch {
+      // Ignore storage errors when private mode disables localStorage.
+    }
+  });
+}
 
 try {
   const savedTheme = localStorage.getItem("portfolio-theme");
@@ -147,7 +163,7 @@ try {
     hasThemePreference = true;
     applyTheme(savedTheme);
   } else {
-    applyTheme("dark");
+    applyTheme(systemThemeQuery.matches ? "light" : "dark");
   }
 } catch {
   applyTheme("dark");
@@ -158,66 +174,62 @@ const handleSystemThemeChange = (event) => {
     applyTheme(event.matches ? "light" : "dark");
   }
 };
+
 if (typeof systemThemeQuery.addEventListener === "function") {
   systemThemeQuery.addEventListener("change", handleSystemThemeChange);
-} else {
+} else if (typeof systemThemeQuery.addListener === "function") {
   systemThemeQuery.addListener(handleSystemThemeChange);
 }
 
-function observeReveals() {
-  if (!("IntersectionObserver" in window) || reduceMotionQuery.matches) {
-    document.documentElement.classList.remove("reveal-ready");
-    document.querySelectorAll(".reveal").forEach((element) => element.classList.add("is-visible"));
-    return;
-  }
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.documentElement.classList.add("reveal-ready");
-  }
-  document.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => revealObserver.observe(element));
-}
-
-function observeActiveNavigation() {
-  if (!("IntersectionObserver" in window)) {
+/* Active Navigation Tracking */
+function initActiveNavigation() {
+  if (!navigation) {
     return;
   }
   const links = Array.from(navigation.querySelectorAll('a[href^="#"]'));
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute("href")))
+  const targets = links
+    .map((link) => {
+      const id = link.getAttribute("href").slice(1);
+      const element = document.getElementById(id);
+      return element ? { link, element, id } : null;
+    })
     .filter(Boolean);
-  const intersectingSections = new Set();
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        intersectingSections.add(entry.target);
-      } else {
-        intersectingSections.delete(entry.target);
+
+  if (!targets.length) {
+    return;
+  }
+
+  const updateActiveLink = () => {
+    const scrollBottom = window.scrollY + window.innerHeight;
+    const docHeight = document.documentElement.scrollHeight;
+    let activeId = targets[0].id;
+
+    if (scrollBottom >= docHeight - 24) {
+      activeId = targets[targets.length - 1].id;
+    } else {
+      const marker = window.scrollY + 140;
+      for (const target of targets) {
+        if (target.element.offsetTop <= marker) {
+          activeId = target.id;
+        }
       }
-    });
-    const activeSection = Array.from(intersectingSections)
-      .sort((first, second) => first.getBoundingClientRect().top - second.getBoundingClientRect().top)[0];
-    if (!activeSection) {
-      links.forEach((link) => link.removeAttribute("aria-current"));
-      return;
     }
+
     links.forEach((link) => {
-      if (link.getAttribute("href") === `#${activeSection.id}`) {
+      if (link.getAttribute("href") === `#${activeId}`) {
         link.setAttribute("aria-current", "location");
       } else {
         link.removeAttribute("aria-current");
       }
     });
-  }, { rootMargin: "-28% 0px -62% 0px", threshold: 0 });
-  sections.forEach((section) => observer.observe(section));
+  };
+
+  window.addEventListener("scroll", updateActiveLink, { passive: true });
+  window.addEventListener("resize", updateActiveLink, { passive: true });
+  updateActiveLink();
 }
 
+/* Project Visual Previews */
 function canOpenProjectUrl(value) {
   if (!value) {
     return false;
@@ -231,350 +243,467 @@ function canOpenProjectUrl(value) {
   }
 }
 
+function buildUiPreview(project) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "ui-preview";
+  wrapper.setAttribute("aria-hidden", "true");
+
+  const bar = document.createElement("div");
+  bar.className = "ui-preview-bar";
+  const dots = document.createElement("div");
+  dots.className = "ui-preview-dots";
+  dots.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
+  const barLabel = document.createElement("span");
+  barLabel.textContent = project.url && project.url.startsWith("/") ? project.url : (project.icon || "APP");
+  bar.append(dots, barLabel);
+
+  const body = document.createElement("div");
+  body.className = "ui-preview-body";
+
+  const icon = (project.icon || "").toUpperCase();
+  if (icon === "ENRL" || icon === "SHOP") {
+    const stats = document.createElement("div");
+    stats.className = "ui-preview-stats";
+    const items = icon === "ENRL"
+      ? [["Students", "3"], ["Courses", "4"], ["Active", "5"]]
+      : [["Catalog", "Products"], ["Orders", "Live"], ["Status", "Synced"]];
+    items.forEach(([label, value]) => {
+      const stat = document.createElement("div");
+      stat.className = "ui-preview-stat";
+      const l = document.createElement("span");
+      l.textContent = label;
+      const v = document.createElement("strong");
+      v.textContent = value;
+      stat.append(l, v);
+      stats.append(stat);
+    });
+    const row = document.createElement("div");
+    row.className = "ui-preview-row";
+    const rowText = document.createElement("span");
+    rowText.textContent = icon === "ENRL" ? "WEB101 · Web Development" : "Dashboard · Inventory & Sales";
+    const rowPill = document.createElement("span");
+    rowPill.className = "ui-preview-pill";
+    rowPill.textContent = "Preview";
+    row.append(rowText, rowPill);
+    body.append(stats, row);
+  } else if (icon === "STU") {
+    const rows = [
+      ["Full Name", "Validated"],
+      ["Student ID", "Formatted"],
+      ["Year Level", "1st – 4th Year"]
+    ];
+    rows.forEach(([field, badge]) => {
+      const row = document.createElement("div");
+      row.className = "ui-preview-row";
+      const f = document.createElement("span");
+      f.textContent = field;
+      const b = document.createElement("span");
+      b.className = "ui-preview-pill";
+      b.textContent = badge;
+      row.append(f, b);
+      body.append(row);
+    });
+  } else {
+    const rows = [
+      [icon === "FIRE" ? "Firebase Collection" : "MySQL Session Store", "CREATE"],
+      ["Structured Records", "READ / UPDATE"],
+      ["CSRF & Validation", "DELETE"]
+    ];
+    rows.forEach(([label, method]) => {
+      const row = document.createElement("div");
+      row.className = "ui-preview-row";
+      const l = document.createElement("span");
+      l.textContent = label;
+      const m = document.createElement("span");
+      m.className = "ui-preview-pill";
+      m.textContent = method;
+      row.append(l, m);
+      body.append(row);
+    });
+  }
+
+  wrapper.append(bar, body);
+  return wrapper;
+}
+
+function openImageLightbox(src, title, description) {
+  if (!imageLightbox || !src) {
+    return;
+  }
+  imageLightboxTitle.textContent = title || "Project Preview";
+  imageLightboxDescription.textContent = description || "";
+  imageLightboxImage.src = src;
+  imageLightboxImage.alt = description || title || "Project preview";
+  imageLightbox.showModal();
+}
+
 function createProjectCard(project, index) {
   const card = document.createElement("article");
-  const isFeatured = index === 0;
-  card.className = `project-card reveal${isFeatured ? " project-card--featured" : ""}`;
+  card.className = "project-card";
 
-  const preview = document.createElement("div");
-  preview.className = "project-preview";
-  preview.setAttribute("aria-hidden", "true");
-  const previewLabel = document.createElement("span");
-  previewLabel.className = "project-preview-label";
-  previewLabel.textContent = `Project / ${String(index + 1).padStart(2, "0")}`;
-  const previewMark = document.createElement("span");
-  previewMark.className = "project-preview-mark";
-  previewMark.textContent = project.icon || "WEB";
-  preview.append(previewLabel, previewMark);
+  const visual = document.createElement("div");
+  visual.className = "project-visual";
+
+  if ((project.icon || "").toUpperCase() === "ACAD" || /academic records/i.test(project.title)) {
+    const photoBtn = document.createElement("button");
+    photoBtn.type = "button";
+    photoBtn.className = "project-photo-button";
+    photoBtn.setAttribute("aria-label", `Enlarge ${project.title} capstone presentation photo`);
+
+    const img = document.createElement("img");
+    img.src = "/images/journey/team-sb-capstone.jpg";
+    img.alt = "Team SB presenting the Academic Records Database System capstone project.";
+    img.width = 2048;
+    img.height = 1542;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    const badge = document.createElement("span");
+    badge.className = "project-photo-badge";
+    badge.textContent = "View Photo ↗";
+
+    photoBtn.append(img, badge);
+    photoBtn.addEventListener("click", () => {
+      openImageLightbox(
+        "/images/journey/team-sb-capstone.jpg",
+        project.title,
+        "Team SB during the Academic Records Database System capstone presentation for Talisay Integrated School."
+      );
+    });
+    visual.append(photoBtn);
+  } else {
+    visual.append(buildUiPreview(project));
+  }
+
+  const body = document.createElement("div");
+  body.className = "project-body";
+
+  const kicker = document.createElement("p");
+  kicker.className = "project-kicker";
+  kicker.textContent = `Project ${String(index + 1).padStart(2, "0")}`;
 
   const title = document.createElement("h3");
   title.textContent = project.title;
+
   const description = document.createElement("p");
+  description.className = "project-description";
   description.textContent = project.description;
+
   const technologies = document.createElement("div");
   technologies.className = "project-meta";
   technologies.setAttribute("aria-label", "Technologies used");
-  const projectTechnologies = (project.technologies || "")
-    .split(",")
-    .map((technology) => technology.trim())
-    .filter((technology) => technology && technology.toLowerCase() !== "stack not specified");
 
-  if (projectTechnologies.length) {
-    projectTechnologies.forEach((technology) => {
+  const techList = (project.technologies || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item && item.toLowerCase() !== "stack not specified");
+
+  if (techList.length) {
+    techList.forEach((tech) => {
       const tag = document.createElement("span");
       tag.className = "project-tech";
-      tag.textContent = technology;
+      tag.textContent = tech;
       technologies.append(tag);
     });
   } else {
     const tag = document.createElement("span");
-    tag.className = "project-tech project-tech--unspecified";
-    tag.textContent = "Stack not listed";
+    tag.className = "project-tech";
+    tag.textContent = index === 0 ? "Academic Capstone" : "Coursework";
     technologies.append(tag);
   }
 
   const footer = document.createElement("div");
   footer.className = "project-card-footer";
-  if (canOpenProjectUrl(project.url)) {
-    const link = document.createElement("a");
-    link.className = "project-link";
-    link.href = project.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label", `View ${project.title} project`);
-    link.textContent = "View demo ↗";
-    footer.append(link);
-  } else {
-    const unavailable = document.createElement("span");
-    unavailable.className = "project-unavailable";
-    unavailable.textContent = "Demo or source link not provided";
-    footer.append(unavailable);
+
+  const hasValidDemo = canOpenProjectUrl(project.url);
+  if (hasValidDemo) {
+    const demoLink = document.createElement("a");
+    demoLink.className = "project-link";
+    demoLink.href = project.url;
+    demoLink.target = "_blank";
+    demoLink.rel = "noopener noreferrer";
+    demoLink.textContent = "Live Demo ↗";
+    footer.append(demoLink);
   }
 
-  const details = document.createElement("div");
-  details.className = "project-details";
-  if (isFeatured) {
-    const featuredNote = document.createElement("p");
-    featuredNote.className = "project-featured-note";
-    featuredNote.textContent = "Featured capstone project";
-    details.append(featuredNote);
+  if (project.url && project.url.startsWith("/apps/")) {
+    const repoLink = document.createElement("a");
+    repoLink.className = "project-link";
+    repoLink.href = GITHUB_REPO_URL;
+    repoLink.target = "_blank";
+    repoLink.rel = "noopener noreferrer";
+    repoLink.textContent = "GitHub ↗";
+    footer.append(repoLink);
+  } else if (!hasValidDemo) {
+    const note = document.createElement("span");
+    note.className = "project-unavailable";
+    note.textContent = index === 0 ? "Academic Capstone · Team SB" : "Coursework Build";
+    footer.append(note);
   }
-  details.append(title, description, technologies, footer);
-  card.append(preview, details);
+
+  body.append(kicker, title, description, technologies, footer);
+  card.append(visual, body);
   return card;
 }
 
 async function loadProjects() {
+  if (!projectList || !projectStatus) {
+    return;
+  }
   try {
     const response = await fetch("/api/projects");
     if (!response.ok) {
-      throw new Error("The project list could not be loaded.");
+      throw new Error("Live project endpoint returned non-OK status.");
     }
     const projects = await response.json();
-    if (!Array.isArray(projects)) {
-      throw new Error("The project list response was invalid.");
+    if (!Array.isArray(projects) || projects.length === 0) {
+      throw new Error("Project list is empty or invalid.");
     }
     projectList.replaceChildren(...projects.map(createProjectCard));
-    projectStatus.textContent = projects.length ? "" : "Projects will appear here soon.";
-  } catch (error) {
+    projectStatus.textContent = "";
+  } catch {
     projectList.replaceChildren(...fallbackProjects.map(createProjectCard));
-    projectStatus.textContent = "Showing saved project details; live project data is unavailable.";
-    console.warn("Live portfolio projects are unavailable; showing the saved project list.", error);
+    projectStatus.textContent = "";
   }
-  observeReveals();
 }
 
+/* Certifications */
 function formatCredentialDate(date) {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return date;
+  }
   return new Intl.DateTimeFormat("en", {
     year: "numeric",
     month: "long",
     day: "numeric",
     timeZone: "UTC"
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(parsed);
 }
 
-function selectCredential(index) {
-  currentCredentialIndex = (index + credentials.length) % credentials.length;
-  const credential = credentials[currentCredentialIndex];
-  credentialCounter.textContent = `${String(currentCredentialIndex + 1).padStart(2, "0")} / ${String(credentials.length).padStart(2, "0")} · CISCO NETWORKING ACADEMY`;
-  credentialType.textContent = "COURSE / CISCO NETWORKING ACADEMY";
-  credentialTitle.textContent = credential.title;
-  credentialIssuer.textContent = credential.issuer;
-  credentialDate.textContent = `Issued ${formatCredentialDate(credential.issuedDate)}`;
-  credentialDescription.textContent = credential.description;
-  credentialSkills.replaceChildren(...credential.skills.map((skill) => {
-    const item = document.createElement("li");
-    item.textContent = skill;
-    return item;
-  }));
-  credentialBadge.src = credential.badgeImage;
-  credentialBadge.alt = `${credential.title} digital badge from ${credential.issuer}`;
-  credentialBadgePreview.setAttribute("aria-label", `Preview ${credential.title} digital badge`);
-  credentialView.href = credential.certificateFile;
-  credentialView.setAttribute("aria-label", `View ${credential.title} certificate PDF`);
-  credentialVerify.hidden = !credential.verificationUrl;
-  if (credential.verificationUrl) {
-    credentialVerify.href = credential.verificationUrl;
-    credentialVerify.setAttribute("aria-label", `Verify ${credential.title} badge on Credly`);
-  } else {
-    credentialVerify.removeAttribute("href");
+function openCredentialModal(credential) {
+  if (!credentialPreview) {
+    return;
   }
-  credentialDocument.title = `${credential.title} certificate preview`;
-  credentialDocument.src = `${credential.certificateFile}#toolbar=0&navpanes=0`;
+  credentialPreviewIssuer.textContent = credential.issuer;
   credentialPreviewTitle.textContent = credential.title;
+  credentialPreviewDate.textContent = `Completed ${formatCredentialDate(credential.issuedDate)}`;
+  credentialPreviewDescription.textContent = credential.description;
   credentialPreviewImage.src = credential.badgeImage;
-  credentialPreviewImage.alt = `${credential.title} digital badge from ${credential.issuer}`;
+  credentialPreviewImage.alt = `${credential.title} badge from ${credential.issuer}`;
+  credentialPreviewDocument.title = `${credential.title} certificate PDF`;
+  credentialPreviewDocument.src = `${credential.certificateFile}#toolbar=0&navpanes=0`;
+  credentialPreviewPdf.href = credential.certificateFile;
 
-  const buttons = credentials.map((item, buttonIndex) => {
-    const button = document.createElement("button");
-    button.className = "credential-page-button";
-    button.type = "button";
-    button.textContent = String(buttonIndex + 1).padStart(2, "0");
-    button.setAttribute("aria-label", `View ${item.title} certificate`);
-    if (buttonIndex === currentCredentialIndex) {
-      button.setAttribute("aria-current", "true");
-    }
-    button.addEventListener("click", () => selectCredential(buttonIndex));
-    return button;
+  if (credential.verificationUrl) {
+    credentialPreviewVerify.hidden = false;
+    credentialPreviewVerify.href = credential.verificationUrl;
+  } else {
+    credentialPreviewVerify.hidden = true;
+    credentialPreviewVerify.removeAttribute("href");
+  }
+
+  credentialPreview.showModal();
+}
+
+function createCredentialCard(credential) {
+  const card = document.createElement("article");
+  card.className = "credential-card";
+
+  const top = document.createElement("div");
+  top.className = "credential-card-top";
+
+  const badgeBtn = document.createElement("button");
+  badgeBtn.type = "button";
+  badgeBtn.className = "credential-badge-btn";
+  badgeBtn.setAttribute("aria-label", `Preview ${credential.title} certificate and badge`);
+  badgeBtn.addEventListener("click", () => openCredentialModal(credential));
+
+  const badgeImg = document.createElement("img");
+  badgeImg.src = credential.badgeImage;
+  badgeImg.alt = `${credential.title} digital badge`;
+  badgeImg.width = 68;
+  badgeImg.height = 68;
+  badgeImg.loading = "lazy";
+  badgeImg.decoding = "async";
+  badgeBtn.append(badgeImg);
+
+  const headingGroup = document.createElement("div");
+  const issuer = document.createElement("p");
+  issuer.className = "credential-issuer";
+  issuer.textContent = credential.issuer;
+
+  const title = document.createElement("h3");
+  title.textContent = credential.title;
+  headingGroup.append(issuer, title);
+
+  top.append(badgeBtn, headingGroup);
+
+  const date = document.createElement("p");
+  date.className = "credential-date";
+  date.textContent = `Issued ${formatCredentialDate(credential.issuedDate)}`;
+
+  const description = document.createElement("p");
+  description.className = "credential-description";
+  description.textContent = credential.description;
+
+  const skillsList = document.createElement("ul");
+  skillsList.className = "credential-skills";
+  skillsList.setAttribute("aria-label", "Skills covered");
+  credential.skills.forEach((skill) => {
+    const li = document.createElement("li");
+    li.textContent = skill;
+    skillsList.append(li);
   });
-  credentialPagination.replaceChildren(...buttons);
+
+  const actions = document.createElement("div");
+  actions.className = "credential-actions";
+
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.className = "credential-preview-trigger";
+  previewButton.textContent = "Preview Certificate";
+  previewButton.addEventListener("click", () => openCredentialModal(credential));
+
+  const pdfLink = document.createElement("a");
+  pdfLink.className = "credential-text-link";
+  pdfLink.href = credential.certificateFile;
+  pdfLink.target = "_blank";
+  pdfLink.rel = "noopener noreferrer";
+  pdfLink.textContent = "PDF ↗";
+
+  actions.append(previewButton, pdfLink);
+
+  if (credential.verificationUrl) {
+    const verifyLink = document.createElement("a");
+    verifyLink.className = "credential-text-link";
+    verifyLink.href = credential.verificationUrl;
+    verifyLink.target = "_blank";
+    verifyLink.rel = "noopener noreferrer";
+    verifyLink.textContent = "Verify ↗";
+    actions.append(verifyLink);
+  }
+
+  card.append(top, date, description, skillsList, actions);
+  return card;
 }
 
 async function loadCredentials() {
+  if (!credentialGrid || !credentialStatus) {
+    return;
+  }
   try {
     const response = await fetch("/credentials.json");
     if (!response.ok) {
-      throw new Error("The Cisco credentials could not be loaded.");
+      throw new Error("Could not load certifications.");
     }
     const loadedCredentials = await response.json();
-    if (!Array.isArray(loadedCredentials)) {
-      throw new Error("The Cisco credentials response was invalid.");
+    if (!Array.isArray(loadedCredentials) || !loadedCredentials.length) {
+      throw new Error("No certifications found.");
     }
-    const titles = loadedCredentials.map((credential) => credential.title);
-    if (new Set(titles).size !== titles.length) {
-      throw new Error("Duplicate Cisco credentials were found.");
+    const validCredentials = loadedCredentials.filter(
+      (item) => item && item.title && item.issuer && item.issuedDate && item.badgeImage && item.certificateFile
+    );
+    if (!validCredentials.length) {
+      throw new Error("Certification entries are incomplete.");
     }
-    loadedCredentials.forEach((credential) => {
-      if (!credential.title || !credential.issuer || !credential.issuedDate
-        || !credential.description || !Array.isArray(credential.skills)
-        || !credential.badgeImage || !credential.certificateFile) {
-        throw new Error("A Cisco credential is missing required information.");
-      }
-    });
-    credentials = loadedCredentials;
-    if (!credentials.length) {
-      credentialStatus.textContent = "No earned Cisco credentials are available.";
-      return;
-    }
-    selectCredential(0);
-    credentialShowcase.hidden = false;
+    credentialGrid.replaceChildren(...validCredentials.map(createCredentialCard));
     credentialStatus.textContent = "";
   } catch (error) {
-    credentialStatus.textContent = "Earned Cisco credentials are temporarily unavailable.";
-    console.error("Cisco credentials could not be displayed.", error);
+    credentialStatus.textContent = "Certifications are temporarily unavailable.";
+    console.error("Failed to load certifications:", error);
   }
 }
 
-credentialPrevious.addEventListener("click", () => selectCredential(currentCredentialIndex - 1));
-credentialNext.addEventListener("click", () => selectCredential(currentCredentialIndex + 1));
-credentialBadgePreview.addEventListener("click", () => credentialPreview.showModal());
-document.querySelector(".credential-preview-close").addEventListener("click", () => credentialPreview.close());
-credentialPreview.addEventListener("click", (event) => {
-  if (event.target === credentialPreview) {
-    credentialPreview.close();
-  }
-});
-
-galleryFilters.forEach((filterButton) => {
-  filterButton.addEventListener("click", () => {
-    const category = filterButton.dataset.galleryFilter;
-    let visibleCount = 0;
-    galleryCards.forEach((card) => {
-      const categories = card.dataset.categories.split(/\s+/);
-      const isVisible = category === "all" || categories.includes(category);
-      card.hidden = !isVisible;
-      if (isVisible) {
-        visibleCount += 1;
-      }
-    });
-    galleryFilters.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button === filterButton));
-    });
-    galleryStatus.textContent = visibleCount
-      ? ""
-      : "No photos were provided for this category yet. Try another category or view all photos.";
+if (credentialPreview && credentialPreviewClose) {
+  credentialPreviewClose.addEventListener("click", () => credentialPreview.close());
+  credentialPreview.addEventListener("click", (event) => {
+    if (event.target === credentialPreview) {
+      credentialPreview.close();
+    }
   });
-});
+  credentialPreview.addEventListener("close", () => {
+    credentialPreviewDocument.removeAttribute("src");
+  });
+}
 
-document.querySelectorAll("[data-lightbox-image]").forEach((imageButton) => {
-  imageButton.addEventListener("click", () => {
-    const source = imageButton.dataset.lightboxImage;
-    if (!source) {
+if (imageLightbox && imageLightboxClose) {
+  imageLightboxClose.addEventListener("click", () => imageLightbox.close());
+  imageLightbox.addEventListener("click", (event) => {
+    if (event.target === imageLightbox) {
+      imageLightbox.close();
+    }
+  });
+}
+
+/* Contact Form */
+if (contactForm && contactStatus) {
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (contactSubmitting || !contactForm.reportValidity()) {
       return;
     }
-    imageLightboxTitle.textContent = imageButton.dataset.lightboxTitle || "Portfolio photograph";
-    imageLightboxDescription.textContent = imageButton.dataset.lightboxDescription || "";
-    imageLightboxImage.src = source;
-    imageLightboxImage.alt = imageButton.dataset.lightboxDescription || imageLightboxTitle.textContent;
-    imageLightbox.showModal();
+
+    const formData = new FormData(contactForm);
+    const submission = Object.fromEntries(formData.entries());
+    const fingerprint = JSON.stringify([
+      submission.name,
+      submission.email,
+      submission.subject,
+      submission.message
+    ]);
+
+    const controls = Array.from(contactForm.elements);
+    contactSubmitting = true;
+    controls.forEach((control) => { control.disabled = true; });
+    contactStatus.textContent = "Sending your message…";
+    contactStatus.dataset.state = "";
+
+    try {
+      if (!pendingContactSubmission || pendingContactSubmission.fingerprint !== fingerprint) {
+        pendingContactSubmission = {
+          fingerprint,
+          id: createContactSubmissionId()
+        };
+      }
+      submission.submissionId = pendingContactSubmission.id;
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submission)
+      });
+
+      let result = {};
+      try {
+        result = await response.json();
+      } catch {
+        result = {};
+      }
+
+      if (!response.ok) {
+        throw new Error(result.error || "Your message could not be sent right now. Please email me directly.");
+      }
+
+      contactStatus.textContent = result.message || "Thanks! Your message has been sent.";
+      contactStatus.dataset.state = "success";
+      contactForm.reset();
+      pendingContactSubmission = null;
+    } catch (error) {
+      contactStatus.textContent = error.message || "Your message could not be sent. Please try again.";
+      contactStatus.dataset.state = "error";
+    } finally {
+      contactSubmitting = false;
+      controls.forEach((control) => { control.disabled = false; });
+    }
   });
-});
-
-imageLightboxClose.addEventListener("click", () => imageLightbox.close());
-imageLightbox.addEventListener("click", (event) => {
-  if (event.target === imageLightbox) {
-    imageLightbox.close();
-  }
-});
-
-contactForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (contactSubmitting || !contactForm.reportValidity()) {
-    return;
-  }
-  const formData = new FormData(contactForm);
-  const submission = Object.fromEntries(formData.entries());
-  const fingerprint = JSON.stringify([
-    submission.name,
-    submission.email,
-    submission.subject,
-    submission.message
-  ]);
-  const controls = Array.from(contactForm.elements);
-  contactSubmitting = true;
-  controls.forEach((control) => { control.disabled = true; });
-  contactStatus.textContent = "Sending your message…";
-  contactStatus.dataset.state = "";
-  try {
-    if (!pendingContactSubmission || pendingContactSubmission.fingerprint !== fingerprint) {
-      pendingContactSubmission = {
-        fingerprint,
-        id: createContactSubmissionId()
-      };
-    }
-    submission.submissionId = pendingContactSubmission.id;
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(submission)
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.error || "Your message could not be sent.");
-    }
-    contactStatus.textContent = result.message;
-    contactStatus.dataset.state = "success";
-    contactForm.reset();
-    pendingContactSubmission = null;
-  } catch (error) {
-    contactStatus.textContent = error.message || "Your message could not be sent. Please try again.";
-    contactStatus.dataset.state = "error";
-  } finally {
-    contactSubmitting = false;
-    controls.forEach((control) => { control.disabled = false; });
-  }
-});
-
-function startAmbientAnimation() {
-  const canvas = document.querySelector("#ambient-canvas");
-  const context = canvas.getContext("2d");
-  if (!context || reduceMotionQuery.matches) {
-    return;
-  }
-  let width = 0;
-  let height = 0;
-  let particles = [];
-  let frame = 0;
-  const resize = () => {
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    const count = Math.min(42, Math.max(16, Math.round((width * height) / 30000)));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 1.15 + 0.25,
-      phase: Math.random() * Math.PI * 2,
-      drift: Math.random() * 0.11 + 0.025
-    }));
-  };
-  const draw = () => {
-    frame += 1;
-    context.clearRect(0, 0, width, height);
-    const light = document.body.dataset.theme === "light";
-    particles.forEach((particle) => {
-      const alpha = (Math.sin(frame * particle.drift + particle.phase) + 1) * 0.13 + 0.08;
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fillStyle = light
-        ? `rgba(51, 45, 70, ${alpha * 0.56})`
-        : `rgba(226, 218, 255, ${alpha})`;
-      context.fill();
-    });
-    window.requestAnimationFrame(draw);
-  };
-  resize();
-  window.addEventListener("resize", resize, { passive: true });
-  window.requestAnimationFrame(draw);
 }
 
-function dismissLoader() {
-  const loader = document.querySelector("#page-loader");
-  window.setTimeout(() => loader.classList.add("is-done"), 180);
+const currentYearEl = document.querySelector("#current-year");
+if (currentYearEl) {
+  currentYearEl.textContent = new Date().getFullYear();
 }
 
-document.querySelector("#current-year").textContent = new Date().getFullYear();
-observeActiveNavigation();
-observeReveals();
-startAmbientAnimation();
+initActiveNavigation();
 loadProjects();
 loadCredentials();
-if (document.readyState === "complete") {
-  dismissLoader();
-} else {
-  window.addEventListener("load", dismissLoader, { once: true });
-  window.setTimeout(dismissLoader, 1800);
-}

@@ -17,7 +17,7 @@ test("Vercel allows same-origin certificate and photo previews", () => {
   assert.match(contentSecurityPolicy, /frame-ancestors 'self'/);
 });
 
-test("root and deployed portfolio HTML stay in sync with valid navigation targets", () => {
+test("root and deployed portfolio HTML stay in sync with simplified navigation and exact section order", () => {
   const rootHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const publicHtml = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
   const ids = [...publicHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
@@ -28,26 +28,30 @@ test("root and deployed portfolio HTML stay in sync with valid navigation target
   for (const target of fragmentTargets) {
     assert.ok(ids.includes(target), `Navigation target #${target} should exist`);
   }
-  for (const section of [
-    "projects",
-    "capstone",
-    "team",
-    "skills",
-    "expertise",
-    "about",
-    "education",
-    "milestones",
-    "certifications",
-    "contact"
-  ]) {
-    assert.ok(ids.includes(section), `The ${section} section should remain available`);
+
+  const expectedOrder = ["home", "projects", "technologies", "about", "certifications", "contact"];
+  const positions = expectedOrder.map((id) => publicHtml.indexOf(`id="${id}"`));
+  assert.ok(positions.every((pos) => pos !== -1), "All required sections should exist");
+  for (let i = 1; i < positions.length; i += 1) {
+    assert.ok(positions[i] > positions[i - 1], `Section ${expectedOrder[i]} should follow ${expectedOrder[i - 1]}`);
   }
+
+  const navMatch = publicHtml.match(/<nav class="primary-nav"[\s\S]*?<\/nav>/);
+  assert.ok(navMatch, "Primary nav should exist");
+  const navLinks = [...navMatch[0].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(navLinks, [
+    ["#home", "Home"],
+    ["#projects", "Projects"],
+    ["#about", "About"],
+    ["#certifications", "Certifications"],
+    ["#contact", "Contact"]
+  ]);
+
   assert.match(publicHtml, /<script src="\/portfolio\.js" defer><\/script>/);
-  assert.match(publicHtml, /<script src="\/id-card\.js" defer><\/script>/);
   assert.match(publicHtml, /<link rel="stylesheet" href="\/styles\.css">/);
 });
 
-test("serverless homepage and profile preview work without initializing database services", async (t) => {
+test("serverless homepage, static assets, and profile preview work without initializing database services", async (t) => {
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   t.after(() => new Promise((resolve, reject) => {
@@ -72,4 +76,10 @@ test("serverless homepage and profile preview work without initializing database
   });
   assert.equal(profileResponse.status, 201);
   assert.equal((await profileResponse.json()).studentId, "DEMO-01");
+
+  const projectsFallbackResponse = await fetch(`${baseUrl}/api/projects`);
+  assert.equal(projectsFallbackResponse.status, 200);
+  const projectsFallback = await projectsFallbackResponse.json();
+  assert.ok(Array.isArray(projectsFallback) && projectsFallback.length >= 6);
+  assert.equal(projectsFallback[0].title, "Academic Records Database System");
 });
