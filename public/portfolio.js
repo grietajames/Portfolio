@@ -1,6 +1,7 @@
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-navigation");
 const themeButton = document.querySelector(".theme-toggle");
+const siteHeader = document.querySelector(".site-header");
 const projectList = document.querySelector("#project-list");
 const projectStatus = document.querySelector("#project-status");
 const credentialGrid = document.querySelector("#credential-grid");
@@ -181,7 +182,43 @@ if (typeof systemThemeQuery.addEventListener === "function") {
   systemThemeQuery.addListener(handleSystemThemeChange);
 }
 
-/* Active Navigation Tracking */
+/* Header Scroll State */
+function updateHeaderScroll() {
+  if (!siteHeader) {
+    return;
+  }
+  if (window.scrollY > 20) {
+    siteHeader.classList.add("is-scrolled");
+  } else {
+    siteHeader.classList.remove("is-scrolled");
+  }
+}
+
+window.addEventListener("scroll", updateHeaderScroll, { passive: true });
+updateHeaderScroll();
+
+/* Scroll Reveal Animations */
+function initScrollReveal() {
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: "0px 0px -80px 0px",
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll(".section-reveal, .card-reveal").forEach((el) => {
+    observer.observe(el);
+  });
+}
+
+initScrollReveal();
 function initActiveNavigation() {
   if (!navigation) {
     return;
@@ -339,7 +376,7 @@ function openImageLightbox(src, title, description) {
 
 function createProjectCard(project, index) {
   const card = document.createElement("article");
-  card.className = "project-card";
+  card.className = "project-card card-reveal";
 
   const visual = document.createElement("div");
   visual.className = "project-visual";
@@ -459,10 +496,22 @@ async function loadProjects() {
     if (!Array.isArray(projects) || projects.length === 0) {
       throw new Error("Project list is empty or invalid.");
     }
-    projectList.replaceChildren(...projects.map(createProjectCard));
+    const cards = projects.map((project, index) => {
+      const card = createProjectCard(project, index);
+      card.style.animationDelay = `${index * 80}ms`;
+      card.style.animation = "fadeInUp 600ms var(--ease) both";
+      return card;
+    });
+    projectList.replaceChildren(...cards);
     projectStatus.textContent = "";
   } catch {
-    projectList.replaceChildren(...fallbackProjects.map(createProjectCard));
+    const cards = fallbackProjects.map((project, index) => {
+      const card = createProjectCard(project, index);
+      card.style.animationDelay = `${index * 80}ms`;
+      card.style.animation = "fadeInUp 600ms var(--ease) both";
+      return card;
+    });
+    projectList.replaceChildren(...cards);
     projectStatus.textContent = "";
   }
 }
@@ -508,7 +557,7 @@ function openCredentialModal(credential) {
 
 function createCredentialCard(credential) {
   const card = document.createElement("article");
-  card.className = "credential-card";
+  card.className = "credential-card card-reveal";
 
   const top = document.createElement("div");
   top.className = "credential-card-top";
@@ -607,7 +656,13 @@ async function loadCredentials() {
     if (!validCredentials.length) {
       throw new Error("Certification entries are incomplete.");
     }
-    credentialGrid.replaceChildren(...validCredentials.map(createCredentialCard));
+    const cards = validCredentials.map((credential, index) => {
+      const card = createCredentialCard(credential);
+      card.style.animationDelay = `${index * 80}ms`;
+      card.style.animation = "fadeInUp 600ms var(--ease) both";
+      return card;
+    });
+    credentialGrid.replaceChildren(...cards);
     credentialStatus.textContent = "";
   } catch (error) {
     credentialStatus.textContent = "Certifications are temporarily unavailable.";

@@ -15,6 +15,10 @@
     {
       "source": "/profile-image",
       "destination": "/profile-image.png"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/index.js"
     }
   ],
   "headers": [

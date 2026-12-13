@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "setup": "integrated",
+  "languages": [
+    "JavaScript/TypeScript"
+  ],
+  "stacks": [
+    "Node.js",
+    "HTTP API"
+  ],
+  "markers": [
+    "package.json"
+  ],
+  "packageName": "james-ellio-portfolio",
+  "suggestedRun": "npm run dev",
+  "suggestedTest": "npm test",
+  "createdAt": "2026-12-13T14:16:10.361Z",
+  "tool": "xgrok"
+}
