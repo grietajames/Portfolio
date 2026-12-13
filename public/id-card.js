@@ -1,17 +1,18 @@
+(() => {
 const printButton = document.querySelector("[data-print-card]");
 
 if (printButton) {
   printButton.addEventListener("click", () => window.print());
 }
 
-const swingCard = document.querySelector("[data-swing-card]");
+const swingCards = document.querySelectorAll("[data-swing-card]");
 
-if (swingCard) {
+for (const swingCard of swingCards) {
   const swingZone = swingCard.parentElement;
-  const photo = swingCard.querySelector(".id-card-photo");
+  const photo = swingCard.querySelector(swingCard.dataset.swingSurface);
 
   if (swingZone && photo) {
-    const initialTetherLength = 38;
+    const initialTetherLength = Number(swingCard.dataset.tetherLength) || 38;
     const maxAngle = 1.2;
     const gravity = 1800;
     const radialSpring = 90;
@@ -198,3 +199,4 @@ if (swingCard) {
     render();
   }
 }
+})();

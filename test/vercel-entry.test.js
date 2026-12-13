@@ -43,6 +43,7 @@ test("root and deployed portfolio HTML stay in sync with valid navigation target
     assert.ok(ids.includes(section), `The ${section} section should remain available`);
   }
   assert.match(publicHtml, /<script src="\/portfolio\.js" defer><\/script>/);
+  assert.match(publicHtml, /<script src="\/id-card\.js" defer><\/script>/);
   assert.match(publicHtml, /<link rel="stylesheet" href="\/styles\.css">/);
 });
 

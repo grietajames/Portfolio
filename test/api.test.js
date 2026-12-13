@@ -129,6 +129,8 @@ test("public projects, contact form, and protected admin routes work over HTTP",
   assert.match(homepage, /id="capstone"/);
   assert.match(homepage, /id="team"/);
   assert.match(homepage, /Dalubhasaan ng Lungsod ng San Pablo/);
+  assert.match(homepage, /class="about-portrait-swing swing-card"/);
+  assert.match(homepage, /data-swing-surface="\.about-portrait"/);
   for (const [member, role] of [
     ["Alibutod, Rhina Mhay C.", "Technical Writer"],
     ["Ellio, James Young G.", "Quality Assurance Tester"],
