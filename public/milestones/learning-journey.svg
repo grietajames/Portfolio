@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" fill="none">
+  <defs>
+    <linearGradient id="wash" x1="42" y1="20" x2="675" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fafafa"/>
+      <stop offset="1" stop-color="#d9d9d9"/>
+    </linearGradient>
+    <linearGradient id="book" x1="185" y1="176" x2="531" y2="351" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#e9e9e9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wash)" d="M0 0h720v480H0z"/>
+  <circle cx="575" cy="95" r="82" fill="#fff" fill-opacity=".62"/>
+  <path stroke="#bdbdbd" d="M0 396.5h720"/>
+  <path fill="#222" d="M136 184c46-21 94-22 143-2v161c-49-20-97-19-143 2V184Z"/>
+  <path fill="url(#book)" stroke="#242424" stroke-width="3" d="M279 182c52-23 103-22 155 2v161c-52-24-103-25-155-2V182Z"/>
+  <path fill="#f7f7f7" stroke="#242424" stroke-width="3" d="M434 184c50-20 100-19 150 2v161c-50-21-100-22-150-2V184Z"/>
+  <path stroke="#aaa" stroke-width="2" d="M298 214c37-13 74-12 111 2M298 235c37-13 74-12 111 2M298 256c37-13 74-12 111 2M453 214c36-12 72-11 108 2M453 235c36-12 72-11 108 2M453 256c36-12 72-11 108 2"/>
+  <path stroke="#fff" stroke-opacity=".62" stroke-width="2" d="M158 211c32-11 64-12 96-3M158 232c32-11 64-12 96-3M158 253c32-11 64-12 96-3"/>
+  <path stroke="#161616" stroke-width="4" d="M143 144c72-76 147-75 219 2 76 81 146 84 216 5"/>
+  <circle cx="143" cy="144" r="10" fill="#fff" stroke="#111" stroke-width="4"/>
+  <circle cx="362" cy="146" r="10" fill="#111"/>
+  <circle cx="578" cy="151" r="10" fill="#fff" stroke="#111" stroke-width="4"/>
+  <path fill="#111" d="m570 82 35 17-34 18-1-35Z"/>
+  <path stroke="#111" stroke-width="2" d="M184 378h352"/>
+</svg>

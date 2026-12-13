@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read-only preview of a student enrollment system using fictional sample data.">
+  <title>Student Enrollment System — Preview</title>
+  <link rel="stylesheet" href="../demo.css">
+</head>
+<body>
+  <main class="app-shell">
+    <div class="app-topline">
+      <a href="/">James Ellio — Portfolio</a>
+      <a href="/#projects">Back to projects</a>
+    </div>
+    <p class="eyebrow">Portfolio project / read-only preview</p>
+    <h1>Student Enrollment System</h1>
+    <p class="intro">A preview of student, course, and enrollment dashboards. This public page uses fictional sample data only; sign-in and data changes are disabled.</p>
+    <p class="notice">Read-only demo. Do not enter or share real student information.</p>
+
+    <section class="metric-grid" aria-label="Demo overview">
+      <div class="metric"><span>Sample students</span><strong>3</strong></div>
+      <div class="metric"><span>Available courses</span><strong>4</strong></div>
+      <div class="metric"><span>Sample enrollments</span><strong>5</strong></div>
+    </section>
+
+    <section class="panel" aria-labelledby="students-title">
+      <h2 id="students-title">Sample students</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Alex Demo</td><td>alex.demo@example.test</td><td>Active</td></tr>
+            <tr><td>Jordan Sample</td><td>jordan.sample@example.test</td><td>Active</td></tr>
+            <tr><td>Taylor Example</td><td>taylor.example@example.test</td><td>Inactive</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="courses-title">
+      <h2 id="courses-title">Courses</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Course</th><th>Department</th></tr></thead>
+          <tbody>
+            <tr><td>WEB101</td><td>Web Development</td><td>Information Technology</td></tr>
+            <tr><td>DBS201</td><td>Database Systems</td><td>Information Technology</td></tr>
+            <tr><td>PRG202</td><td>Programming Concepts</td><td>Computer Studies</td></tr>
+            <tr><td>SYS301</td><td>Systems Analysis</td><td>Information Technology</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="enrollments-title">
+      <h2 id="enrollments-title">Recent enrollments</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Course</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Alex Demo</td><td>Web Development</td><td>Active</td></tr>
+            <tr><td>Alex Demo</td><td>Database Systems</td><td>Active</td></tr>
+            <tr><td>Jordan Sample</td><td>Programming Concepts</td><td>Active</td></tr>
+            <tr><td>Jordan Sample</td><td>Systems Analysis</td><td>Active</td></tr>
+            <tr><td>Taylor Example</td><td>Web Development</td><td>Completed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
